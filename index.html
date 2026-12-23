@@ -1,0 +1,1129 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Executive Dashboard: The Unbreakable Distribution System (ZEDNOVA)</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        inter: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        navy: '#0F172A',
+                        slateBlue: '#1E3A8A',
+                        gold: '#D97706',
+                        wine: '#881337',
+                        emeraldBi: '#059669',
+                        bgCanvas: '#F1F5F9',
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #F1F5F9;
+            color: #0F172A;
+            overflow-x: hidden;
+        }
+        /* Power BI Card Subtle Polish */
+        .bi-card {
+            background: #FFFFFF;
+            border: 1px solid #E2E8F0;
+            border-radius: 12px;
+            box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+        .bi-card:hover {
+            box-shadow: 0 8px 20px rgba(15, 23, 42, 0.08);
+        }
+        /* Desktop Sidebar Nav */
+        .nav-item {
+            transition: all 0.2s ease;
+            border-left: 3px solid transparent;
+        }
+        .nav-item.active {
+            background-color: rgba(255, 255, 255, 0.1);
+            color: #FFFFFF;
+            border-left-color: #D97706;
+        }
+        .nav-item:hover:not(.active) {
+            background-color: rgba(255, 255, 255, 0.05);
+            color: #FFFFFF;
+        }
+        /* Territory Sector Hover */
+        .sector-tile {
+            transition: all 0.2s ease;
+            cursor: pointer;
+        }
+        .sector-tile:hover {
+            transform: translateY(-2px) scale(1.02);
+            filter: brightness(1.08);
+        }
+        /* Custom scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #F1F5F9;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #CBD5E1;
+            border-radius: 4px;
+        }
+    </style>
+</head>
+<body class="h-screen flex overflow-hidden">
+
+    <!-- Desktop Left Sidebar -->
+    <aside class="w-64 bg-navy text-slate-300 flex flex-col shrink-0 shadow-2xl z-30">
+        <!-- Brand Logo -->
+        <div class="p-5 border-b border-white/10 flex items-center gap-3">
+            <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-gold to-amber-500 flex items-center justify-center shadow-md shrink-0">
+                <i class="fa-solid fa-chart-line text-lg text-white"></i>
+            </div>
+            <div>
+                <div class="text-white font-extrabold tracking-wide text-sm">ZEDNOVA • V2</div>
+                <div class="text-[11px] text-amber-300 font-medium">Executive BI Suite</div>
+            </div>
+        </div>
+
+        <!-- Navigation Menu -->
+        <nav class="flex-1 py-4 px-3 space-y-1.5 overflow-y-auto">
+            <div class="px-3 mb-2 text-[10px] font-bold uppercase tracking-wider text-slate-400">Analytics Modules</div>
+            <button onclick="switchTab('overview')" id="tab-overview" class="nav-item active w-full px-3 py-2.5 rounded-lg text-sm font-semibold flex items-center gap-3 text-left">
+                <i class="fa-solid fa-gauge-high w-5 text-center"></i>
+                <span>Overview & Margin</span>
+            </button>
+            <button onclick="switchTab('territory')" id="tab-territory" class="nav-item w-full px-3 py-2.5 rounded-lg text-sm font-semibold flex items-center gap-3 text-left">
+                <i class="fa-solid fa-map-location-dot w-5 text-center"></i>
+                <span>Territories (13 Sectors)</span>
+            </button>
+            <button onclick="switchTab('portfolio')" id="tab-portfolio" class="nav-item w-full px-3 py-2.5 rounded-lg text-sm font-semibold flex items-center gap-3 text-left">
+                <i class="fa-solid fa-boxes-stacked w-5 text-center"></i>
+                <span>Portfolio (24 SKUs)</span>
+            </button>
+            <button onclick="switchTab('performance')" id="tab-performance" class="nav-item w-full px-3 py-2.5 rounded-lg text-sm font-semibold flex items-center gap-3 text-left">
+                <i class="fa-solid fa-award w-5 text-center"></i>
+                <span>KPIs, Bonus & Alarms</span>
+            </button>
+        </nav>
+
+        <!-- Sidebar Summary Footer -->
+        <div class="p-4 border-t border-white/10 bg-white/5 space-y-2.5 text-xs">
+            <div class="flex justify-between items-center">
+                <span class="text-slate-400">Data Model</span>
+                <span class="font-bold text-amber-300">10,000 Ctn / Mo</span>
+            </div>
+            <div class="flex justify-between items-center">
+                <span class="text-slate-400">Outlets</span>
+                <span class="font-bold text-emerald-300">3,120 Stores</span>
+            </div>
+            <div class="pt-2 border-t border-white/10 text-[11px] text-slate-400 leading-snug">
+                Prepared by:<br>
+                <span class="font-semibold text-white">Mohamed Tahar Bennadji</span><br>
+                <span>Operations Manager | BI Analyst</span>
+            </div>
+        </div>
+    </aside>
+
+    <!-- Main Content Shell -->
+    <div class="flex-1 flex flex-col min-w-0 overflow-hidden">
+
+        <!-- Desktop Top Header Bar -->
+        <header class="bg-white border-b border-slate-200 px-8 py-3.5 flex items-center justify-between shrink-0 z-20">
+            <div>
+                <h1 class="text-xl font-extrabold text-navy tracking-tight">
+                    Executive Dashboard: The Unbreakable Distribution System
+                </h1>
+                <p class="text-xs text-slate-500 mt-0.5">
+                    Real-time operational & financial visibility across 3 Zones, 13 Sectors, and 24 SKUs
+                </p>
+            </div>
+            <div class="flex items-center gap-3">
+                <div class="bg-slate-50 border border-slate-200 rounded-lg px-3 py-1.5 text-xs flex items-center gap-2">
+                    <span class="w-2 h-2 rounded-full bg-emeraldBi animate-pulse"></span>
+                    <span class="font-semibold text-slate-700">Target Coverage:</span>
+                    <span class="font-extrabold text-navy">80% (2,496 Stores)</span>
+                </div>
+                <div class="bg-amber-50 border border-amber-200 rounded-lg px-3 py-1.5 text-xs font-bold text-gold">
+                    V2 Model Active
+                </div>
+            </div>
+        </header>
+
+        <!-- Scrollable Workspace Canvas -->
+        <main class="flex-1 overflow-y-auto px-8 py-6 space-y-6">
+
+            <!-- ======================================================= -->
+            <!-- TAB 1: EXECUTIVE OVERVIEW & MARGIN VS VOLUME            -->
+            <!-- ======================================================= -->
+            <section id="view-overview" class="space-y-6">
+                
+                <!-- Top KPI Cards Row (6-Column Desktop Grid) -->
+                <div class="grid grid-cols-6 gap-4">
+                    <!-- KPI 1 -->
+                    <div class="bi-card p-4 border-l-4 border-l-navy">
+                        <div class="flex items-center justify-between text-slate-500 text-xs font-semibold mb-1.5">
+                            <span>Monthly Volume</span>
+                            <i class="fa-solid fa-box text-navy"></i>
+                        </div>
+                        <div class="text-2xl font-extrabold text-navy">10,000 <span class="text-xs font-semibold text-slate-500">ctn</span></div>
+                        <div class="text-[11px] text-slate-500 mt-1 leading-tight">
+                            385/day • 769/rep<br>~1.1 ctn per order
+                        </div>
+                    </div>
+                    <!-- KPI 2 -->
+                    <div class="bi-card p-4 border-l-4 border-l-slateBlue">
+                        <div class="flex items-center justify-between text-slate-500 text-xs font-semibold mb-1.5">
+                            <span>Target Turnover</span>
+                            <i class="fa-solid fa-sack-dollar text-slateBlue"></i>
+                        </div>
+                        <div class="text-2xl font-extrabold text-slateBlue">92.4 <span class="text-xs font-semibold text-slate-500">M DZD</span></div>
+                        <div class="text-[11px] text-slate-500 mt-1">
+                            Total monthly gross sales
+                        </div>
+                    </div>
+                    <!-- KPI 3 -->
+                    <div class="bi-card p-4 border-l-4 border-l-gold">
+                        <div class="flex items-center justify-between text-slate-500 text-xs font-semibold mb-1.5">
+                            <span>Gross Margin</span>
+                            <i class="fa-solid fa-percent text-gold"></i>
+                        </div>
+                        <div class="text-2xl font-extrabold text-gold">6.91 <span class="text-xs font-semibold text-slate-500">M DZD</span></div>
+                        <div class="text-[11px] text-slate-500 mt-1">
+                            Rate: <span class="font-bold text-navy">7.48%</span> | Floor: 6.5M
+                        </div>
+                    </div>
+                    <!-- KPI 4 -->
+                    <div class="bi-card p-4 border-l-4 border-l-emeraldBi">
+                        <div class="flex items-center justify-between text-slate-500 text-xs font-semibold mb-1.5">
+                            <span>Target Net Profit</span>
+                            <i class="fa-solid fa-arrow-trend-up text-emeraldBi"></i>
+                        </div>
+                        <div class="text-2xl font-extrabold text-emeraldBi">2.38 <span class="text-xs font-semibold text-slate-500">M DZD</span></div>
+                        <div class="text-[11px] text-slate-500 mt-1">
+                            After 4.53M OpEx
+                        </div>
+                    </div>
+                    <!-- KPI 5 -->
+                    <div class="bi-card p-4 border-l-4 border-l-wine">
+                        <div class="flex items-center justify-between text-slate-500 text-xs font-semibold mb-1.5">
+                            <span>Break-Even Point</span>
+                            <i class="fa-solid fa-scale-balanced text-wine"></i>
+                        </div>
+                        <div class="text-2xl font-extrabold text-wine">6,554 <span class="text-xs font-semibold text-slate-500">ctn</span></div>
+                        <div class="text-[11px] text-slate-500 mt-1">
+                            Min. to cover fixed costs
+                        </div>
+                    </div>
+                    <!-- KPI 6 -->
+                    <div class="bi-card p-4 border-l-4 border-l-emerald-600">
+                        <div class="flex items-center justify-between text-slate-500 text-xs font-semibold mb-1.5">
+                            <span>Numeric Dist.</span>
+                            <i class="fa-solid fa-store text-emerald-600"></i>
+                        </div>
+                        <div class="text-2xl font-extrabold text-emerald-700">80%</div>
+                        <div class="text-[11px] text-slate-500 mt-1">
+                            2,496 / 3,120 stores
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Insight Banner -->
+                <div class="bg-gradient-to-r from-amber-50 via-white to-amber-50 border border-amber-200 rounded-xl p-4 flex items-center gap-3.5 shadow-sm">
+                    <div class="w-10 h-10 rounded-full bg-amber-100 text-gold flex items-center justify-center shrink-0">
+                        <i class="fa-solid fa-lightbulb text-lg"></i>
+                    </div>
+                    <div class="text-sm">
+                        <span class="font-extrabold text-navy">Core Strategic Insight (Volume ≠ Margin): </span>
+                        <span class="text-slate-700">
+                            Coffee represents only <strong class="text-gold">18%</strong> of total carton volume, yet generates <strong class="text-gold">31% of total gross margin (2.16M DZD)</strong>!
+                            Never sacrifice coffee distribution share simply to chase milk volume (40% volume / 26% margin).
+                        </span>
+                    </div>
+                </div>
+
+                <!-- Volume vs Margin Charts -->
+                <div class="grid grid-cols-2 gap-6">
+                    <div class="bi-card p-5">
+                        <div class="flex items-center justify-between mb-4">
+                            <div>
+                                <h2 class="text-base font-bold text-navy">Monthly Volume Distribution (Cartons)</h2>
+                                <p class="text-xs text-slate-500">Total 10,000 cartons across 4 product families</p>
+                            </div>
+                            <span class="text-xs font-bold bg-slate-100 text-navy px-2.5 py-1 rounded-full">Share of Volume</span>
+                        </div>
+                        <div class="relative h-72">
+                            <canvas id="volumeChart"></canvas>
+                        </div>
+                    </div>
+
+                    <div class="bi-card p-5">
+                        <div class="flex items-center justify-between mb-4">
+                            <div>
+                                <h2 class="text-base font-bold text-navy">Gross Margin Distribution (M DZD)</h2>
+                                <p class="text-xs text-slate-500">Total 6.912M DZD (Average margin: 7.48%)</p>
+                            </div>
+                            <span class="text-xs font-bold bg-amber-100 text-gold px-2.5 py-1 rounded-full">Share of Margin</span>
+                        </div>
+                        <div class="relative h-72">
+                            <canvas id="marginChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Interactive Stress Test Simulator & Costs Breakdown -->
+                <div class="grid grid-cols-12 gap-6">
+                    <!-- Stress Test Simulator -->
+                    <div class="bi-card p-5 col-span-7 flex flex-col justify-between">
+                        <div>
+                            <div class="flex items-center justify-between gap-2 mb-4">
+                                <div>
+                                    <h2 class="text-base font-bold text-navy flex items-center gap-2">
+                                        <i class="fa-solid fa-sliders text-slateBlue"></i>
+                                        Interactive Stress Test Simulator
+                                    </h2>
+                                    <p class="text-xs text-slate-500">Simulate the impact of volume or margin drops on monthly net profit</p>
+                                </div>
+                                <!-- Preset Buttons -->
+                                <div class="flex gap-1.5">
+                                    <button onclick="setStressPreset('base')" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-navy text-white hover:opacity-90">Baseline</button>
+                                    <button onclick="setStressPreset('volDown')" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-wine/10 text-wine border border-wine/30 hover:bg-wine/20">Volume -20%</button>
+                                    <button onclick="setStressPreset('marginDown')" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-gold/10 text-gold border border-gold/30 hover:bg-gold/20">Margin -1%</button>
+                                </div>
+                            </div>
+
+                            <!-- Sliders -->
+                            <div class="grid grid-cols-2 gap-6 my-4 bg-slate-50 p-4 rounded-xl border border-slate-200">
+                                <div>
+                                    <div class="flex justify-between text-xs font-bold mb-2">
+                                        <span>Monthly Volume (Cartons)</span>
+                                        <span id="sim-vol-label" class="text-slateBlue">10,000 ctn</span>
+                                    </div>
+                                    <input id="sim-vol" type="range" min="5000" max="12000" step="100" value="10000" oninput="updateStressTest()" class="w-full accent-slateBlue cursor-pointer">
+                                    <div class="flex justify-between text-[10px] text-slate-400 mt-1">
+                                        <span>5,000</span>
+                                        <span>Break-Even: 6,554</span>
+                                        <span>12,000</span>
+                                    </div>
+                                </div>
+                                <div>
+                                    <div class="flex justify-between text-xs font-bold mb-2">
+                                        <span>Average Margin Rate (%)</span>
+                                        <span id="sim-margin-label" class="text-gold">7.48%</span>
+                                    </div>
+                                    <input id="sim-margin" type="range" min="5.0" max="10.0" step="0.02" value="7.48" oninput="updateStressTest()" class="w-full accent-gold cursor-pointer">
+                                    <div class="flex justify-between text-[10px] text-slate-400 mt-1">
+                                        <span>5.0%</span>
+                                        <span>Target: 7.48%</span>
+                                        <span>10.0%</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Simulated Outputs -->
+                        <div class="grid grid-cols-3 gap-4 mt-2">
+                            <div class="bg-slate-50 border border-slate-200 rounded-xl p-3.5 text-center">
+                                <div class="text-xs text-slate-500">Projected Turnover</div>
+                                <div id="sim-sales" class="text-xl font-extrabold text-navy mt-1">92.40 M</div>
+                            </div>
+                            <div class="bg-amber-50 border border-amber-200 rounded-xl p-3.5 text-center">
+                                <div class="text-xs text-amber-800">Gross Margin</div>
+                                <div id="sim-gross" class="text-xl font-extrabold text-gold mt-1">6.91 M</div>
+                            </div>
+                            <div id="sim-net-box" class="bg-emerald-50 border border-emerald-200 rounded-xl p-3.5 text-center">
+                                <div class="text-xs text-emerald-800">Net Profit (after 4.53M)</div>
+                                <div id="sim-net" class="text-xl font-extrabold text-emeraldBi mt-1">2.38 M</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Monthly Costs Breakdown Chart -->
+                    <div class="bi-card p-5 col-span-5">
+                        <div class="flex items-center justify-between mb-3">
+                            <div>
+                                <h2 class="text-base font-bold text-navy">Monthly Fixed Cost Structure</h2>
+                                <p class="text-xs text-slate-500">Total Fixed OpEx: 4.53M DZD</p>
+                            </div>
+                        </div>
+                        <div class="relative h-60">
+                            <canvas id="costsChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ======================================================= -->
+            <!-- TAB 2: TERRITORY MAP & 13 SECTORS                       -->
+            <!-- ======================================================= -->
+            <section id="view-territory" class="space-y-6 hidden">
+                
+                <!-- Zone Summary Cards -->
+                <div class="grid grid-cols-3 gap-4">
+                    <div onclick="selectZone('A')" class="bi-card p-5 border-t-4 border-t-navy cursor-pointer hover:ring-2 hover:ring-navy/30">
+                        <div class="flex justify-between items-center">
+                            <span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-navy text-white">Zone A (Navy)</span>
+                            <span class="text-xs font-bold text-slate-500">5 Sectors • 1 Supervisor</span>
+                        </div>
+                        <div class="mt-3 flex justify-between items-end">
+                            <div>
+                                <div class="text-2xl font-extrabold text-navy">3,846 <span class="text-xs font-normal text-slate-500">ctn/mo</span></div>
+                                <div class="text-xs text-slate-600 mt-0.5">1,200 stores (240 / sector)</div>
+                            </div>
+                            <div class="text-xs font-bold text-navy bg-slate-100 px-2.5 py-1 rounded">A1 – A5</div>
+                        </div>
+                    </div>
+
+                    <div onclick="selectZone('B')" class="bi-card p-5 border-t-4 border-t-gold cursor-pointer hover:ring-2 hover:ring-gold/30">
+                        <div class="flex justify-between items-center">
+                            <span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-gold text-white">Zone B (Gold)</span>
+                            <span class="text-xs font-bold text-slate-500">4 Sectors • 1 Supervisor</span>
+                        </div>
+                        <div class="mt-3 flex justify-between items-end">
+                            <div>
+                                <div class="text-2xl font-extrabold text-gold">3,077 <span class="text-xs font-normal text-slate-500">ctn/mo</span></div>
+                                <div class="text-xs text-slate-600 mt-0.5">960 stores (240 / sector)</div>
+                            </div>
+                            <div class="text-xs font-bold text-gold bg-amber-50 px-2.5 py-1 rounded">B1 – B4</div>
+                        </div>
+                    </div>
+
+                    <div onclick="selectZone('C')" class="bi-card p-5 border-t-4 border-t-wine cursor-pointer hover:ring-2 hover:ring-wine/30">
+                        <div class="flex justify-between items-center">
+                            <span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-wine text-white">Zone C (Wine)</span>
+                            <span class="text-xs font-bold text-slate-500">4 Sectors • 1 Supervisor</span>
+                        </div>
+                        <div class="mt-3 flex justify-between items-end">
+                            <div>
+                                <div class="text-2xl font-extrabold text-wine">3,077 <span class="text-xs font-normal text-slate-500">ctn/mo</span></div>
+                                <div class="text-xs text-slate-600 mt-0.5">960 stores (240 / sector)</div>
+                            </div>
+                            <div class="text-xs font-bold text-wine bg-rose-50 px-2.5 py-1 rounded">C1 – C4</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Interactive Schematic Territory Map -->
+                <div class="bi-card p-6">
+                    <div class="flex items-center justify-between gap-2 mb-4">
+                        <div>
+                            <h2 class="text-base font-bold text-navy">Schematic Territory Map (3 Zones, 13 Sectors, Central Depot D)</h2>
+                            <p class="text-xs text-slate-500">Click any sector tile to inspect field parameters (Backup Rule: No store without an owner or backup)</p>
+                        </div>
+                        <div id="selected-sector-badge" class="text-xs font-bold bg-slate-100 text-navy px-3.5 py-1.5 rounded-lg border border-slate-200">
+                            Selected: <span class="text-slateBlue">All Sectors (3,120 stores)</span>
+                        </div>
+                    </div>
+
+                    <!-- Map Grid -->
+                    <div class="bg-[#FAF8F5] border border-slate-200 rounded-2xl p-6 space-y-4">
+                        <!-- Zone A -->
+                        <div class="grid grid-cols-5 gap-3">
+                            <div onclick="selectSector('A1', 'A')" class="sector-tile bg-navy text-white rounded-xl p-4 text-center shadow-sm">
+                                <div class="text-lg font-extrabold">A1</div>
+                                <div class="text-xs text-slate-300 mt-1">240 stores</div>
+                            </div>
+                            <div onclick="selectSector('A2', 'A')" class="sector-tile bg-navy text-white rounded-xl p-4 text-center shadow-sm">
+                                <div class="text-lg font-extrabold">A2</div>
+                                <div class="text-xs text-slate-300 mt-1">240 stores</div>
+                            </div>
+                            <div onclick="selectSector('A3', 'A')" class="sector-tile bg-navy text-white rounded-xl p-4 text-center shadow-sm">
+                                <div class="text-lg font-extrabold">A3</div>
+                                <div class="text-xs text-slate-300 mt-1">240 stores</div>
+                            </div>
+                            <div onclick="selectSector('A4', 'A')" class="sector-tile bg-navy text-white rounded-xl p-4 text-center shadow-sm">
+                                <div class="text-lg font-extrabold">A4</div>
+                                <div class="text-xs text-slate-300 mt-1">240 stores</div>
+                            </div>
+                            <div onclick="selectSector('A5', 'A')" class="sector-tile bg-navy text-white rounded-xl p-4 text-center shadow-sm">
+                                <div class="text-lg font-extrabold">A5</div>
+                                <div class="text-xs text-slate-300 mt-1">240 stores</div>
+                            </div>
+                        </div>
+
+                        <!-- Zone B -->
+                        <div class="grid grid-cols-4 gap-3 items-center">
+                            <div onclick="selectSector('B1', 'B')" class="sector-tile bg-gold text-white rounded-xl p-4 text-center shadow-sm">
+                                <div class="text-lg font-extrabold">B1</div>
+                                <div class="text-xs text-amber-100 mt-1">240 stores</div>
+                            </div>
+                            <div onclick="selectSector('B2', 'B')" class="sector-tile bg-gold text-white rounded-xl p-4 text-center shadow-sm">
+                                <div class="text-lg font-extrabold">B2</div>
+                                <div class="text-xs text-amber-100 mt-1">240 stores</div>
+                            </div>
+                            <div onclick="selectSector('B3', 'B')" class="sector-tile bg-gold text-white rounded-xl p-4 text-center shadow-sm">
+                                <div class="text-lg font-extrabold">B3</div>
+                                <div class="text-xs text-amber-100 mt-1">240 stores</div>
+                            </div>
+                            <div onclick="selectSector('B4', 'B')" class="sector-tile bg-gold text-white rounded-xl p-4 text-center shadow-sm">
+                                <div class="text-lg font-extrabold">B4</div>
+                                <div class="text-xs text-amber-100 mt-1">240 stores</div>
+                            </div>
+                        </div>
+
+                        <!-- Central Depot D Divider -->
+                        <div class="flex items-center justify-center gap-3 py-1">
+                            <div class="h-px bg-slate-300 flex-1"></div>
+                            <div class="w-12 h-12 rounded-full bg-white border-4 border-gold text-navy font-extrabold text-lg flex items-center justify-center shadow-md" title="Central Depot">
+                                D
+                            </div>
+                            <span class="text-xs font-bold text-slate-600">Central Depot (Dispatch Origin)</span>
+                            <div class="h-px bg-slate-300 flex-1"></div>
+                        </div>
+
+                        <!-- Zone C -->
+                        <div class="grid grid-cols-4 gap-3">
+                            <div onclick="selectSector('C1', 'C')" class="sector-tile bg-wine text-white rounded-xl p-4 text-center shadow-sm">
+                                <div class="text-lg font-extrabold">C1</div>
+                                <div class="text-xs text-rose-200 mt-1">240 stores</div>
+                            </div>
+                            <div onclick="selectSector('C2', 'C')" class="sector-tile bg-wine text-white rounded-xl p-4 text-center shadow-sm">
+                                <div class="text-lg font-extrabold">C2</div>
+                                <div class="text-xs text-rose-200 mt-1">240 stores</div>
+                            </div>
+                            <div onclick="selectSector('C3', 'C')" class="sector-tile bg-wine text-white rounded-xl p-4 text-center shadow-sm">
+                                <div class="text-lg font-extrabold">C3</div>
+                                <div class="text-xs text-rose-200 mt-1">240 stores</div>
+                            </div>
+                            <div onclick="selectSector('C4', 'C')" class="sector-tile bg-wine text-white rounded-xl p-4 text-center shadow-sm">
+                                <div class="text-lg font-extrabold">C4</div>
+                                <div class="text-xs text-rose-200 mt-1">240 stores</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Dynamic Sector Stats Strip -->
+                    <div class="grid grid-cols-4 gap-4 mt-4">
+                        <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 text-center">
+                            <div class="text-xs text-slate-500">Visit Cadence</div>
+                            <div class="text-sm font-extrabold text-navy mt-1">40 visits × 6 days</div>
+                        </div>
+                        <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 text-center">
+                            <div class="text-xs text-slate-500">Target Strike Rate</div>
+                            <div class="text-sm font-extrabold text-emeraldBi mt-1">70% (28 orders/day)</div>
+                        </div>
+                        <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 text-center">
+                            <div class="text-xs text-slate-500">Rep Monthly Target</div>
+                            <div class="text-sm font-extrabold text-slateBlue mt-1">769 ctn (30/day)</div>
+                        </div>
+                        <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 text-center">
+                            <div class="text-xs text-slate-500">Avg. Order Size</div>
+                            <div class="text-sm font-extrabold text-gold mt-1">~1.1 ctn / order</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Daily Cycle Widget ("Order Today, Deliver Tomorrow") -->
+                <div class="bi-card p-6">
+                    <h2 class="text-base font-bold text-navy mb-1">Daily Operational Cycle: "Order Today, Deliver Tomorrow"</h2>
+                    <p class="text-xs text-slate-500 mb-4">5-stage operational discipline ensuring zero lost orders (every undelivered order must log a reason code: out of stock, closed, no cash, refused).</p>
+                    
+                    <div class="grid grid-cols-5 gap-4">
+                        <div class="bg-slate-50 border border-slate-200 rounded-xl p-4">
+                            <span class="w-6 h-6 rounded-full bg-navy text-white text-xs font-bold flex items-center justify-center mb-2">1</span>
+                            <div class="text-xs font-bold text-slateBlue">Day 1 • Morning</div>
+                            <div class="text-sm font-extrabold text-navy mt-0.5">Route & Target Briefing</div>
+                            <div class="text-xs text-slate-500 mt-1">Control: Field Supervisor</div>
+                        </div>
+                        <div class="bg-slate-50 border border-slate-200 rounded-xl p-4">
+                            <span class="w-6 h-6 rounded-full bg-navy text-white text-xs font-bold flex items-center justify-center mb-2">2</span>
+                            <div class="text-xs font-bold text-slateBlue">Day 1 • Field</div>
+                            <div class="text-sm font-extrabold text-navy mt-0.5">Shelf Check, Order, Cash</div>
+                            <div class="text-xs text-slate-500 mt-1">Control: Visit Logging</div>
+                        </div>
+                        <div class="bg-slate-50 border border-slate-200 rounded-xl p-4">
+                            <span class="w-6 h-6 rounded-full bg-gold text-white text-xs font-bold flex items-center justify-center mb-2">3</span>
+                            <div class="text-xs font-bold text-gold">Day 1 • Evening</div>
+                            <div class="text-sm font-extrabold text-navy mt-0.5">Order Close & Stock Lock</div>
+                            <div class="text-xs text-slate-500 mt-1">Control: Cut-off Time</div>
+                        </div>
+                        <div class="bg-slate-50 border border-slate-200 rounded-xl p-4">
+                            <span class="w-6 h-6 rounded-full bg-emeraldBi text-white text-xs font-bold flex items-center justify-center mb-2">4</span>
+                            <div class="text-xs font-bold text-emeraldBi">Day 2 • Morning</div>
+                            <div class="text-sm font-extrabold text-navy mt-0.5">Loading & Dispatch</div>
+                            <div class="text-xs text-slate-500 mt-1">Control: Load = Orders</div>
+                        </div>
+                        <div class="bg-slate-50 border border-slate-200 rounded-xl p-4">
+                            <span class="w-6 h-6 rounded-full bg-wine text-white text-xs font-bold flex items-center justify-center mb-2">5</span>
+                            <div class="text-xs font-bold text-wine">Day 2 • Evening</div>
+                            <div class="text-sm font-extrabold text-navy mt-0.5">Returns & Cash Recon.</div>
+                            <div class="text-xs text-slate-500 mt-1">Control: Zero Unexplained Gaps</div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ======================================================= -->
+            <!-- TAB 3: PORTFOLIO (24 SKUs & TARGETS)                    -->
+            <!-- ======================================================= -->
+            <section id="view-portfolio" class="space-y-6 hidden">
+                <div class="bi-card p-6">
+                    <div class="flex items-center justify-between gap-4 mb-5">
+                        <div>
+                            <h2 class="text-base font-bold text-navy">Complete Product Portfolio (24 SKUs • 4 Families)</h2>
+                            <p class="text-xs text-slate-500">Every SKU carries a specific target — family totals can easily mask a dead SKU.</p>
+                        </div>
+                        <!-- Filter Pills -->
+                        <div class="flex gap-2">
+                            <button onclick="filterSKUs('all')" id="filter-all" class="sku-filter-btn px-3.5 py-1.5 rounded-full text-xs font-bold bg-navy text-white">All (24)</button>
+                            <button onclick="filterSKUs('Milk')" id="filter-Milk" class="sku-filter-btn px-3.5 py-1.5 rounded-full text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200">Milk (4,000)</button>
+                            <button onclick="filterSKUs('Margarine')" id="filter-Margarine" class="sku-filter-btn px-3.5 py-1.5 rounded-full text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200">Margarine (3,000)</button>
+                            <button onclick="filterSKUs('Coffee')" id="filter-Coffee" class="sku-filter-btn px-3.5 py-1.5 rounded-full text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200">Coffee (1,800)</button>
+                            <button onclick="filterSKUs('Smen')" id="filter-Smen" class="sku-filter-btn px-3.5 py-1.5 rounded-full text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200">Smen (1,200)</button>
+                        </div>
+                    </div>
+
+                    <!-- SKU Table -->
+                    <div class="overflow-x-auto rounded-xl border border-slate-200">
+                        <table class="w-full text-left text-sm">
+                            <thead class="bg-slate-50 text-slate-600 text-xs font-bold border-b border-slate-200">
+                                <tr>
+                                    <th class="py-3 px-4 w-12">#</th>
+                                    <th class="py-3 px-4">Family</th>
+                                    <th class="py-3 px-4">Product (SKU)</th>
+                                    <th class="py-3 px-4">Weight / Pack</th>
+                                    <th class="py-3 px-4">Strategic Role</th>
+                                    <th class="py-3 px-4 text-right">Monthly Target (Cartons)</th>
+                                </tr>
+                            </thead>
+                            <tbody id="sku-table-body" class="divide-y divide-slate-100">
+                                <!-- Populated by JS -->
+                            </tbody>
+                            <tfoot class="bg-slate-50 font-extrabold text-navy border-t border-slate-200">
+                                <tr>
+                                    <td colspan="5" class="py-3 px-4 text-xs uppercase tracking-wider">Displayed Total</td>
+                                    <td id="sku-total-cell" class="py-3 px-4 text-right text-slateBlue">10,000 cartons</td>
+                                </tr>
+                            </tfoot>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ======================================================= -->
+            <!-- TAB 4: SCORECARD, BONUS CALCULATOR, LADDER & 5 ALARMS   -->
+            <!-- ======================================================= -->
+            <section id="view-performance" class="space-y-6 hidden">
+                
+                <!-- Top Row: Scorecard + Interactive Bonus Calculator -->
+                <div class="grid grid-cols-12 gap-6">
+                    <!-- Scorecard KPIs & Bonus Tiers -->
+                    <div class="bi-card p-5 col-span-5">
+                        <h2 class="text-base font-bold text-navy mb-1">Balanced Scorecard</h2>
+                        <p class="text-xs text-slate-500 mb-4">Bonus Gate: No bonus payout if cash collection falls below 95%.</p>
+
+                        <div class="space-y-2.5 text-sm">
+                            <div class="flex justify-between items-center bg-slate-50 p-2.5 rounded-lg border border-slate-200">
+                                <span class="font-bold text-navy">Delivered Cartons (769/rep)</span>
+                                <span class="px-2 py-0.5 rounded bg-navy text-white text-xs font-bold">40%</span>
+                            </div>
+                            <div class="flex justify-between items-center bg-slate-50 p-2.5 rounded-lg border border-slate-200">
+                                <span class="font-bold text-navy">Numeric Distribution (80% base)</span>
+                                <span class="px-2 py-0.5 rounded bg-slateBlue text-white text-xs font-bold">30%</span>
+                            </div>
+                            <div class="flex justify-between items-center bg-slate-50 p-2.5 rounded-lg border border-slate-200">
+                                <span class="font-bold text-navy">Successful Visits (70%)</span>
+                                <span class="px-2 py-0.5 rounded bg-gold text-white text-xs font-bold">15%</span>
+                            </div>
+                            <div class="flex justify-between items-center bg-slate-50 p-2.5 rounded-lg border border-slate-200">
+                                <span class="font-bold text-navy">On-Time Collection (98%)</span>
+                                <span class="px-2 py-0.5 rounded bg-emeraldBi text-white text-xs font-bold">15%</span>
+                            </div>
+                        </div>
+
+                        <div class="mt-4 pt-3 border-t border-slate-200">
+                            <div class="text-xs font-bold text-slate-600 mb-2">Bonus Payout Tiers:</div>
+                            <div class="grid grid-cols-4 gap-2 text-center text-[11px] font-bold">
+                                <div class="bg-slate-100 rounded-lg p-1.5">90–94%<br><span class="text-slateBlue">50%</span></div>
+                                <div class="bg-slate-100 rounded-lg p-1.5">95–99%<br><span class="text-slateBlue">75%</span></div>
+                                <div class="bg-emerald-50 border border-emerald-200 rounded-lg p-1.5">100–104%<br><span class="text-emeraldBi">100%</span></div>
+                                <div class="bg-amber-50 border border-amber-200 rounded-lg p-1.5">105%+<br><span class="text-gold">120%</span></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Interactive Bonus Calculator -->
+                    <div class="bi-card p-5 col-span-7">
+                        <div class="mb-3">
+                            <h2 class="text-base font-bold text-navy flex items-center gap-2">
+                                <i class="fa-solid fa-calculator text-gold"></i>
+                                Interactive Sales Rep Bonus Calculator
+                            </h2>
+                            <p class="text-xs text-slate-500">Enter achievement percentages (individual KPI cap: 110%)</p>
+                        </div>
+
+                        <div class="grid grid-cols-2 gap-4 bg-slate-50 p-4 rounded-xl border border-slate-200">
+                            <div>
+                                <label class="block text-xs font-bold text-slate-700 mb-1">Cartons Achieved % (Weight 40%)</label>
+                                <input id="calc-cartons" type="number" min="0" max="150" value="100" oninput="calculateBonus()" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm font-bold focus:outline-none focus:ring-2 focus:ring-slateBlue">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-slate-700 mb-1">Numeric Dist. % (Weight 30%)</label>
+                                <input id="calc-dist" type="number" min="0" max="150" value="100" oninput="calculateBonus()" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm font-bold focus:outline-none focus:ring-2 focus:ring-slateBlue">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-slate-700 mb-1">Successful Visits % (Weight 15%)</label>
+                                <input id="calc-visits" type="number" min="0" max="150" value="100" oninput="calculateBonus()" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm font-bold focus:outline-none focus:ring-2 focus:ring-slateBlue">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-slate-700 mb-1">Actual Collection % (Gate ≥ 95%)</label>
+                                <input id="calc-coll" type="number" min="0" max="120" value="98" oninput="calculateBonus()" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm font-bold focus:outline-none focus:ring-2 focus:ring-emeraldBi">
+                            </div>
+                        </div>
+
+                        <div id="bonus-result-box" class="mt-4 p-4 rounded-xl bg-emerald-50 border border-emerald-200 flex items-center justify-between gap-3">
+                            <div>
+                                <div class="text-xs font-bold text-emerald-800">Weighted Achievement Score</div>
+                                <div id="bonus-score" class="text-2xl font-extrabold text-navy">100.0%</div>
+                            </div>
+                            <div class="text-right">
+                                <div class="text-xs font-bold text-emerald-800">Eligible Bonus Tier</div>
+                                <div id="bonus-tier" class="text-xl font-extrabold text-emeraldBi">100% of Bonus</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Performance Ladder Chart -->
+                <div class="bi-card p-5">
+                    <div class="mb-4">
+                        <h2 class="text-base font-bold text-navy">4-Step Performance Ladder</h2>
+                        <p class="text-xs text-slate-500">Rule: Do not advance to the next step until all 4 KPIs are achieved simultaneously (Month 1 already clears the 6,554 break-even point).</p>
+                    </div>
+                    <div class="relative h-64">
+                        <canvas id="ladderChart"></canvas>
+                    </div>
+                </div>
+
+                <!-- 5 Alarms Table -->
+                <div class="bi-card p-5">
+                    <div class="mb-4">
+                        <h2 class="text-base font-bold text-navy flex items-center gap-2">
+                            <i class="fa-solid fa-bell text-wine"></i>
+                            The 5 Mandatory Alarms & Reactions
+                        </h2>
+                        <p class="text-xs text-slate-500">6 days of safety stock at cost equals approx. <strong class="text-navy">19.7M DZD</strong> — plan this working capital before launch.</p>
+                    </div>
+                    <div class="overflow-x-auto rounded-xl border border-slate-200">
+                        <table class="w-full text-left text-sm">
+                            <thead class="bg-rose-50 text-wine text-xs font-bold border-b border-rose-100">
+                                <tr>
+                                    <th class="py-3 px-4 w-12">#</th>
+                                    <th class="py-3 px-4">Alarm Trigger</th>
+                                    <th class="py-3 px-4">Mandatory Reaction</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-slate-100">
+                                <tr class="hover:bg-slate-50">
+                                    <td class="py-3 px-4 font-bold text-wine">1</td>
+                                    <td class="py-3 px-4 font-semibold">Day 13: Below 5,000 cartons</td>
+                                    <td class="py-3 px-4 text-slate-700">Sector-by-sector recovery plan within 24 hours</td>
+                                </tr>
+                                <tr class="hover:bg-slate-50">
+                                    <td class="py-3 px-4 font-bold text-wine">2</td>
+                                    <td class="py-3 px-4 font-semibold">Core SKU stock below 6 days</td>
+                                    <td class="py-3 px-4 text-slate-700">Immediate emergency replenishment order from factory</td>
+                                </tr>
+                                <tr class="hover:bg-slate-50">
+                                    <td class="py-3 px-4 font-bold text-wine">3</td>
+                                    <td class="py-3 px-4 font-semibold">Strike rate below 60% for 3 consecutive days</td>
+                                    <td class="py-3 px-4 text-slate-700">Field supervisor joins the route immediately</td>
+                                </tr>
+                                <tr class="hover:bg-slate-50">
+                                    <td class="py-3 px-4 font-bold text-wine">4</td>
+                                    <td class="py-3 px-4 font-semibold">Spike in overdue credit</td>
+                                    <td class="py-3 px-4 text-slate-700">Freeze credit sales and initiate collection visits</td>
+                                </tr>
+                                <tr class="hover:bg-slate-50">
+                                    <td class="py-3 px-4 font-bold text-wine">5</td>
+                                    <td class="py-3 px-4 font-semibold">Returns / refusals above 5%</td>
+                                    <td class="py-3 px-4 text-slate-700">Call retail outlets and audit order-taking accuracy</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- The 5 Locks Checklist -->
+                <div class="bi-card p-5 bg-navy text-white">
+                    <h2 class="text-base font-bold text-amber-300 mb-3 flex items-center gap-2">
+                        <i class="fa-solid fa-lock"></i>
+                        The 5 System Locks (Mandatory Weekly Review)
+                    </h2>
+                    <div class="grid grid-cols-5 gap-3 text-xs">
+                        <div class="bg-white/10 border border-white/15 rounded-xl p-3.5">
+                            <div class="font-bold text-amber-300 mb-1">1. Ownership</div>
+                            <p class="text-slate-200">Does every store have a named rep and backup?</p>
+                        </div>
+                        <div class="bg-white/10 border border-white/15 rounded-xl p-3.5">
+                            <div class="font-bold text-amber-300 mb-1">2. Rhythm</div>
+                            <p class="text-slate-200">Did yesterday's orders arrive on time today?</p>
+                        </div>
+                        <div class="bg-white/10 border border-white/15 rounded-xl p-3.5">
+                            <div class="font-bold text-amber-300 mb-1">3. Presence</div>
+                            <p class="text-slate-200">Are core SKUs available on the shelf?</p>
+                        </div>
+                        <div class="bg-white/10 border border-white/15 rounded-xl p-3.5">
+                            <div class="font-bold text-amber-300 mb-1">4. Margin</div>
+                            <p class="text-slate-200">Are we above the 6.5M DZD gross margin floor?</p>
+                        </div>
+                        <div class="bg-white/10 border border-white/15 rounded-xl p-3.5">
+                            <div class="font-bold text-amber-300 mb-1">5. Reaction</div>
+                            <p class="text-slate-200">Was action taken on every triggered alarm?</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Footer -->
+            <footer class="pt-4 pb-2 border-t border-slate-200 flex justify-between items-center text-xs text-slate-500">
+                <div>The Unbreakable Distribution System (ZEDNOVA) • Prepared by: <strong class="text-navy">Mohamed Tahar Bennadji</strong></div>
+                <div>All figures based on the <span class="font-mono text-slateBlue">Unbreakable_Distribution_System_V2.pdf</span> case study</div>
+            </footer>
+
+        </main>
+    </div>
+
+    <!-- JavaScript Logic & Charts -->
+    <script>
+        // Set Global Chart.js Font
+        Chart.defaults.font.family = "'Inter', sans-serif";
+        Chart.defaults.color = '#334155';
+
+        // ===========================
+        // 1. TAB SWITCHING
+        // ===========================
+        function switchTab(tabName) {
+            const views = ['overview', 'territory', 'portfolio', 'performance'];
+            views.forEach(v => {
+                document.getElementById(`view-${v}`).classList.add('hidden');
+                const btn = document.getElementById(`tab-${v}`);
+                btn.classList.remove('active');
+            });
+            document.getElementById(`view-${tabName}`).classList.remove('hidden');
+            const activeBtn = document.getElementById(`tab-${tabName}`);
+            activeBtn.classList.add('active');
+        }
+
+        // ===========================
+        // 2. DATA: 24 SKUs (V2 Exact)
+        // ===========================
+        const skuData = [
+            // Milk (4,000)
+            { family: 'Milk', name: 'Lait 26 (Carton Box)', size: '400 g', role: 'Complement', target: 200 },
+            { family: 'Milk', name: 'Lait 28', size: '100 g', role: 'Traffic Driver', target: 500 },
+            { family: 'Milk', name: 'Lait 28', size: '200 g', role: 'Traffic Driver', target: 800 },
+            { family: 'Milk', name: 'Lait 28 (Pouch)', size: '400 g', role: 'Traffic Driver', target: 800 },
+            { family: 'Milk', name: 'Lait 28 (Box)', size: '400 g', role: 'Traffic Driver', target: 600 },
+            { family: 'Milk', name: 'Lait 28', size: '800 g', role: 'Traffic Driver', target: 700 },
+            { family: 'Milk', name: 'Lait 28', size: '1.8 kg', role: 'Traffic Driver', target: 400 },
+            // Coffee (1,800)
+            { family: 'Coffee', name: 'Arôme Blend', size: '200 g', role: 'Volume Core', target: 900 },
+            { family: 'Coffee', name: 'Arôme Arabica', size: '250 g', role: 'Premium', target: 500 },
+            { family: 'Coffee', name: 'Arôme Arabica', size: '125 g', role: 'Premium', target: 400 },
+            // Margarine (3,000)
+            { family: 'Margarine', name: 'Feuille (Puff Pastry)', size: '1 kg', role: 'Bakeries', target: 600 },
+            { family: 'Margarine', name: 'Tartine (Spread)', size: '200 g', role: 'Households', target: 600 },
+            { family: 'Margarine', name: 'Tartine (Spread)', size: '400 g', role: 'Households', target: 500 },
+            { family: 'Margarine', name: 'Light', size: '225 g', role: 'Health Choice', target: 250 },
+            { family: 'Margarine', name: 'Olive Light', size: '225 g', role: 'Health Choice', target: 250 },
+            { family: 'Margarine', name: 'Sablé Pro', size: '4 kg', role: 'Pastry Shops', target: 500 },
+            { family: 'Margarine', name: 'Sablé Pro', size: '8 kg', role: 'Pastry Shops', target: 300 },
+            // Smen (1,200)
+            { family: 'Smen', name: 'Smen Heritage', size: '400 g', role: 'Home / Pro', target: 300 },
+            { family: 'Smen', name: 'Smen Heritage', size: '800 g', role: 'Home / Pro', target: 350 },
+            { family: 'Smen', name: 'Smen Heritage', size: '1.5 kg', role: 'Home / Pro', target: 250 },
+            { family: 'Smen', name: 'Smen Heritage', size: '9 kg', role: 'Professionals', target: 150 },
+            { family: 'Smen', name: 'Heritage Gold (Glass)', size: '700 g', role: 'Premium Tier', target: 70 },
+            { family: 'Smen', name: 'Heritage Gold (Glass)', size: '1 kg', role: 'Premium Tier', target: 50 },
+            { family: 'Smen', name: 'Heritage Gold (Glass)', size: '1.5 kg', role: 'Premium Tier', target: 30 },
+        ];
+
+        function filterSKUs(family) {
+            // Update pill styles
+            document.querySelectorAll('.sku-filter-btn').forEach(btn => {
+                btn.classList.remove('bg-navy', 'text-white');
+                btn.classList.add('bg-slate-100', 'text-slate-700');
+            });
+            const active = document.getElementById(`filter-${family}`);
+            active.classList.add('bg-navy', 'text-white');
+            active.classList.remove('bg-slate-100', 'text-slate-700');
+
+            const filtered = family === 'all' ? skuData : skuData.filter(item => item.family === family);
+            const tbody = document.getElementById('sku-table-body');
+            tbody.innerHTML = '';
+
+            let sum = 0;
+            const badgeColor = {
+                'Milk': 'bg-slate-100 text-navy',
+                'Margarine': 'bg-rose-50 text-wine',
+                'Coffee': 'bg-amber-50 text-gold',
+                'Smen': 'bg-stone-100 text-stone-700'
+            };
+
+            filtered.forEach((item, idx) => {
+                sum += item.target;
+                const tr = document.createElement('tr');
+                tr.className = 'hover:bg-slate-50 transition';
+                tr.innerHTML = `
+                    <td class="py-2.5 px-4 text-xs text-slate-400 font-bold">${idx + 1}</td>
+                    <td class="py-2.5 px-4"><span class="px-2 py-0.5 rounded-full text-xs font-bold ${badgeColor[item.family]}">${item.family}</span></td>
+                    <td class="py-2.5 px-4 font-bold text-navy">${item.name}</td>
+                    <td class="py-2.5 px-4 text-slate-600">${item.size}</td>
+                    <td class="py-2.5 px-4 text-xs text-slate-500">${item.role}</td>
+                    <td class="py-2.5 px-4 text-right font-extrabold text-slateBlue">${item.target.toLocaleString()}</td>
+                `;
+                tbody.appendChild(tr);
+            });
+
+            document.getElementById('sku-total-cell').innerText = `${sum.toLocaleString()} cartons`;
+        }
+
+        // ===========================
+        // 3. TERRITORY SELECTION
+        // ===========================
+        function selectZone(zone) {
+            const info = {
+                'A': 'Zone A (5 sectors • 1,200 stores • 3,846 ctn/mo)',
+                'B': 'Zone B (4 sectors • 960 stores • 3,077 ctn/mo)',
+                'C': 'Zone C (4 sectors • 960 stores • 3,077 ctn/mo)'
+            };
+            document.getElementById('selected-sector-badge').innerHTML = `Selected: <span class="text-slateBlue">${info[zone]}</span>`;
+        }
+
+        function selectSector(sector, zone) {
+            document.getElementById('selected-sector-badge').innerHTML = `Sector: <span class="text-gold">${sector} (Zone ${zone})</span> • 240 stores • 1 field rep`;
+        }
+
+        // ===========================
+        // 4. STRESS TEST SIMULATOR
+        // ===========================
+        const AVG_PRICE_PER_CARTON = 9240; // 92.4M / 10,000
+        const FIXED_COSTS = 4.53; // M DZD
+
+        function setStressPreset(preset) {
+            const volSlider = document.getElementById('sim-vol');
+            const marginSlider = document.getElementById('sim-margin');
+            if (preset === 'base') {
+                volSlider.value = 10000;
+                marginSlider.value = 7.48;
+            } else if (preset === 'volDown') {
+                volSlider.value = 8000;
+                marginSlider.value = 7.48;
+            } else if (preset === 'marginDown') {
+                volSlider.value = 10000;
+                marginSlider.value = 6.48;
+            }
+            updateStressTest();
+        }
+
+        function updateStressTest() {
+            const vol = parseFloat(document.getElementById('sim-vol').value);
+            const marginPct = parseFloat(document.getElementById('sim-margin').value);
+
+            document.getElementById('sim-vol-label').innerText = `${vol.toLocaleString()} ctn`;
+            document.getElementById('sim-margin-label').innerText = `${marginPct.toFixed(2)}%`;
+
+            const salesM = (vol * AVG_PRICE_PER_CARTON) / 1_000_000;
+            const grossM = salesM * (marginPct / 100);
+            const netM = grossM - FIXED_COSTS;
+
+            document.getElementById('sim-sales').innerText = `${salesM.toFixed(2)} M`;
+            document.getElementById('sim-gross').innerText = `${grossM.toFixed(2)} M`;
+            const netEl = document.getElementById('sim-net');
+            const netBox = document.getElementById('sim-net-box');
+            netEl.innerText = `${netM.toFixed(2)} M`;
+
+            if (netM < 0) {
+                netBox.className = 'bg-rose-50 border border-rose-200 rounded-xl p-3.5 text-center';
+                netEl.className = 'text-xl font-extrabold text-wine mt-1';
+            } else if (netM < 1.5) {
+                netBox.className = 'bg-amber-50 border border-amber-200 rounded-xl p-3.5 text-center';
+                netEl.className = 'text-xl font-extrabold text-gold mt-1';
+            } else {
+                netBox.className = 'bg-emerald-50 border border-emerald-200 rounded-xl p-3.5 text-center';
+                netEl.className = 'text-xl font-extrabold text-emeraldBi mt-1';
+            }
+        }
+
+        // ===========================
+        // 5. BONUS CALCULATOR
+        // ===========================
+        function calculateBonus() {
+            const c = Math.min(parseFloat(document.getElementById('calc-cartons').value) || 0, 110);
+            const d = Math.min(parseFloat(document.getElementById('calc-dist').value) || 0, 110);
+            const v = Math.min(parseFloat(document.getElementById('calc-visits').value) || 0, 110);
+            const collActual = parseFloat(document.getElementById('calc-coll').value) || 0;
+            const collAch = Math.min((collActual / 98) * 100, 110);
+
+            const score = (c * 0.40) + (d * 0.30) + (v * 0.15) + (collAch * 0.15);
+            document.getElementById('bonus-score').innerText = `${score.toFixed(1)}%`;
+
+            const box = document.getElementById('bonus-result-box');
+            const tierEl = document.getElementById('bonus-tier');
+
+            if (collActual < 95) {
+                box.className = 'mt-4 p-4 rounded-xl bg-rose-50 border border-rose-200 flex items-center justify-between gap-3';
+                tierEl.className = 'text-xl font-extrabold text-wine';
+                tierEl.innerText = '0% (Collection Gate < 95%)';
+                return;
+            }
+
+            let tier = '0% (Below 90%)';
+            if (score >= 105) tier = '120% of Bonus 🌟';
+            else if (score >= 100) tier = '100% of Bonus ✅';
+            else if (score >= 95) tier = '75% of Bonus';
+            else if (score >= 90) tier = '50% of Bonus';
+
+            box.className = 'mt-4 p-4 rounded-xl bg-emerald-50 border border-emerald-200 flex items-center justify-between gap-3';
+            tierEl.className = 'text-xl font-extrabold text-emeraldBi';
+            tierEl.innerText = tier;
+        }
+
+        // ===========================
+        // 6. INITIALIZE CHARTS
+        // ===========================
+        window.onload = function () {
+            filterSKUs('all');
+            updateStressTest();
+            calculateBonus();
+
+            // Volume Donut Chart
+            new Chart(document.getElementById('volumeChart'), {
+                type: 'doughnut',
+                data: {
+                    labels: ['Milk (40%)', 'Margarine (30%)', 'Coffee (18%)', 'Smen (12%)'],
+                    datasets: [{
+                        data: [4000, 3000, 1800, 1200],
+                        backgroundColor: ['#0F172A', '#881337', '#D97706', '#78716C'],
+                        borderWidth: 2,
+                        borderColor: '#FFFFFF'
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    cutout: '62%',
+                    plugins: {
+                        legend: { position: 'bottom' },
+                        tooltip: {
+                            callbacks: {
+                                label: ctx => ` ${ctx.label}: ${ctx.raw.toLocaleString()} cartons`
+                            }
+                        }
+                    }
+                }
+            });
+
+            // Margin Donut Chart
+            new Chart(document.getElementById('marginChart'), {
+                type: 'doughnut',
+                data: {
+                    labels: ['Coffee (31%)', 'Milk (26%)', 'Smen (22%)', 'Margarine (21%)'],
+                    datasets: [{
+                        data: [2.160, 1.800, 1.512, 1.440],
+                        backgroundColor: ['#D97706', '#0F172A', '#78716C', '#881337'],
+                        borderWidth: 2,
+                        borderColor: '#FFFFFF'
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    cutout: '62%',
+                    plugins: {
+                        legend: { position: 'bottom' },
+                        tooltip: {
+                            callbacks: {
+                                label: ctx => ` ${ctx.label}: ${ctx.raw.toFixed(3)} M DZD`
+                            }
+                        }
+                    }
+                }
+            });
+
+            // Monthly Costs Horizontal Bar Chart
+            new Chart(document.getElementById('costsChart'), {
+                type: 'bar',
+                data: {
+                    labels: ['Fleet & Fuel', 'Sales Reps & Sup.', 'Warehouse & Admin', '8 Delivery Crews', 'Financing & Losses'],
+                    datasets: [{
+                        label: 'M DZD',
+                        data: [1.20, 1.05, 0.90, 0.88, 0.50],
+                        backgroundColor: ['#1E3A8A', '#0F172A', '#D97706', '#881337', '#64748B'],
+                        borderRadius: 6
+                    }]
+                },
+                options: {
+                    indexAxis: 'y',
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: false }
+                    },
+                    scales: {
+                        x: { beginAtZero: true, title: { display: true, text: 'M DZD' } }
+                    }
+                }
+            });
+
+            // Performance Ladder Chart
+            new Chart(document.getElementById('ladderChart'), {
+                type: 'bar',
+                data: {
+                    labels: ['Month 1 (Avail. 60% | Coll. 95%)', 'Month 2 (Avail. 68% | Coll. 96%)', 'Month 3 (Avail. 74% | Coll. 97%)', 'Month 4+ (Avail. 80% | Coll. 98%)'],
+                    datasets: [
+                        {
+                            label: 'Target Cartons',
+                            data: [7000, 8000, 9000, 10000],
+                            backgroundColor: ['#64748B', '#1E3A8A', '#D97706', '#059669'],
+                            borderRadius: 8,
+                            order: 2
+                        },
+                        {
+                            label: 'Break-Even (6,554)',
+                            data: [6554, 6554, 6554, 6554],
+                            type: 'line',
+                            borderColor: '#881337',
+                            borderWidth: 2,
+                            borderDash: [6, 4],
+                            pointRadius: 0,
+                            fill: false,
+                            order: 1
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { position: 'top' }
+                    },
+                    scales: {
+                        y: { beginAtZero: true, suggestedMax: 11000 }
+                    }
+                }
+            });
+        };
+    </script>
+</body>
+</html>
